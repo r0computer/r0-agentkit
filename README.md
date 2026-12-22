@@ -31,7 +31,7 @@ const kit = await AgentKit.from({
 |---|---|
 | `R0ActionProvider_ask` | `prompt`, and if wanted `model`, `system`, `max_tokens`. Returns JSON: `answer`, `model`, `enclave` (the state of the check), `provider`, `receipt` (its hash). |
 | `R0ActionProvider_list_models` | The models r0 offers, with price in credits. Free. |
-| `R0ActionProvider_check_receipt` | Checks an earlier answer's receipt by its hash: signatures, conversation, and the record on Base Sepolia. Free. |
+| `R0ActionProvider_check_receipt` | Checks an earlier answer's receipt by its hash: signatures, conversation, and the record on Base (Base Sepolia for receipts anchored until 2026-12-21). Free. |
 
 Errors come back as `{ "error": ... }`, so the agent can read them.
 

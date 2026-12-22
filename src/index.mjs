@@ -77,7 +77,7 @@ export class R0ActionProvider extends ActionProvider {
     return [
       action('ask', `Asks an open AI model that runs in a hardware enclave. This machine first checks the enclave's hardware report and encrypts the prompt to it; r0 and the hardware's operator cannot read it. Nothing is sent if a check fails.${this.own ? '' : ' Costs a few credits, bought in packs with test USDC from this wallet on Base Sepolia.'} Returns JSON with the answer, the state of the enclave check and the hash of the signed receipt.`, AskSchema, (a) => this.ask(wallet, a)),
       action('list_models', 'Lists the open models r0 offers, with price in credits and context size. Free.', ListModelsSchema, () => this.listModels(wallet)),
-      action('check_receipt', "Checks the receipt of an earlier answer: signatures, conversation, and its record on Base Sepolia (new receipts are recorded about once an hour). Free.", CheckReceiptSchema, (a) => this.checkReceipt(wallet, a)),
+      action('check_receipt', "Checks the receipt of an earlier answer: signatures, conversation, and its record on Base (new receipts are recorded about once an hour). Free.", CheckReceiptSchema, (a) => this.checkReceipt(wallet, a)),
     ];
   }
 }
