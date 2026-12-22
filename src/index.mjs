@@ -28,7 +28,7 @@ export class R0ActionProvider extends ActionProvider {
     const { onReceipt, ...client } = options;
     if (client.wallet) throw new R0Error('leave wallet out: the wallet provider of AgentKit is used', 'invalid_request_error');
     this.options = client; this.onReceipt = onReceipt;
-    this.own = !!(client.privateKey || client.credits || client.tokens || client.free); // pays without the agent's wallet
+    this.own = !!(client.privateKey || client.code || client.credits || client.tokens || client.free); // pays without the agent's wallet
     /** The last receipts, by hash. They hold the conversation. */
     this.receipts = new Map();
     this.clients = new Map();

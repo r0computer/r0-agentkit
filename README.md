@@ -44,7 +44,7 @@ smart contract wallets have not been tried.
 **The agent decides when to ask, so it decides when to spend.** Fund the wallet only with what it may use.
 
 Other ways, as options of `r0ActionProvider`: `privateKey` (another test wallet), `credits` (spend existing ones, never
-buy) or `free: true` (a few requests a day). Unspent credits are kept in `~/.r0/sdk-credits.json`; `creditsFile` moves
+buy), `code` (a credit code from r0, claimed once) or `free: true` (a few requests a day). Unspent credits are kept in `~/.r0/sdk-credits.json`; `creditsFile` moves
 it. All options of [@r0computer/sdk](https://www.npmjs.com/package/@r0computer/sdk) except `wallet` work.
 
 ## Receipts
