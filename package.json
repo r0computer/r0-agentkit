@@ -1,6 +1,6 @@
 {
   "name": "@r0computer/agentkit",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "r0 action provider for Coinbase AgentKit: ask open models in verified hardware, pay with x402 on Base Sepolia, get a signed receipt.",
   "type": "module",
   "main": "src/index.mjs",
@@ -18,7 +18,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@r0computer/sdk": "0.3.34",
+    "@r0computer/sdk": "0.3.35",
     "zod": "^3.23.8"
   },
   "peerDependencies": {
