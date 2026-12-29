@@ -36,7 +36,7 @@ test('an answer with its receipt, checked afterwards; nothing about it goes to a
 test('errors come back as text for the agent, without a throw', async () => {
   const a = await kitOf(r0ActionProvider({ free: true, api: 'http://127.0.0.1:9' }));
   assert.match(JSON.parse(await a.ask.invoke({ prompt: 'x' })).error, /r0 could not/);
-  assert.match(JSON.parse(await a.ask.invoke({ prompt: ' ' })).error, /r0 could not/);
+  assert.equal(JSON.parse(await a.ask.invoke({ prompt: ' ' })).error, 'Wrong arguments, nothing was done: prompt is empty (The full question, with all the context the model needs. It sees nothing else).');
   assert.match(JSON.parse(await a.check_receipt.invoke({ receipt: '0x' + '00'.repeat(32) })).error, /no receipt/);
 });
 test("the agent's wallet signs, and refuses when it is no longer on Base Sepolia", async () => {
@@ -46,4 +46,14 @@ test("the agent's wallet signs, and refuses when it is no longer on Base Sepolia
   assert.equal(await recoverTypedDataAddress({ ...m, signature: await pay.signTypedData(m) }), w.getAddress());
   w.getNetwork = () => ({ protocolFamily: 'evm', networkId: 'base-mainnet', chainId: '8453' });
   assert.throws(() => pay.signTypedData(m), /not on Base Sepolia/);
+});
+test('wrong arguments get one plain sentence that names the right ones, not the validator output', async () => {
+  const a = await kitOf(r0ActionProvider({ free: true, api: 'http://127.0.0.1:9' })), err = async (act, args) => JSON.parse(await a[act].invoke(args)).error;
+  assert.equal(await err('check_receipt', { hash: '0x' + '00'.repeat(32) }), 'Wrong arguments, nothing was done: receipt is missing (The receipt hash that ask returned); hash is not read here; the arguments are: receipt.');
+  assert.equal(await err('check_receipt', { receipt: 'abc' }), 'Wrong arguments, nothing was done: receipt must be 0x and 64 hex characters (The receipt hash that ask returned).');
+  assert.match(await err('ask', { question: 'hi' }), /^Wrong arguments, nothing was done: prompt is missing \(.*\); question is not read here; the arguments are: prompt, model, system, max_tokens\.$/);
+  assert.match(await err('ask', { prompt: 'x', max_tokens: '50' }), /max_tokens must be a number, not a string \(Most tokens the model may write, its hidden reasoning included: [^)]*\)\.$/);
+  assert.match(await err('ask', { prompt: 'x', max_tokens: 0 }), /max_tokens must be more than 0 /);
+  assert.match(await err('ask', { prompt: 'x', max_tokens: 2e6 }), /max_tokens is too large \(at most 1,000,000\)/);
+  for (const act of ['ask', 'check_receipt']) assert.doesNotMatch(await err(act, {}), /invalid_type|"code"|\[/);
 });

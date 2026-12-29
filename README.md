@@ -21,6 +21,10 @@ Node.js 22 or newer.
 import { AgentKit } from '@coinbase/agentkit';
 import { r0ActionProvider } from '@r0computer/agentkit';
 
+// AgentKit 0.10.4 does not catch a refused report to Coinbase's analytics, and Node.js would end the program for it
+// (seen at start, when the wallet provider is made). Keep this line until AgentKit fixes it.
+process.on('unhandledRejection', (e) => { if (!/sendAnalyticsEvent/.test(String(e?.stack))) throw e; });
+
 const kit = await AgentKit.from({
   walletProvider,                                  // on base-sepolia, with test USDC
   actionProviders: [r0ActionProvider()],
@@ -29,11 +33,13 @@ const kit = await AgentKit.from({
 
 | Action | What it does |
 |---|---|
-| `R0ActionProvider_ask` | `prompt`, and if wanted `model`, `system`, `max_tokens`. Returns JSON: `answer`, `model`, `enclave` (the state of the check), `provider`, `receipt` (its hash). |
+| `R0ActionProvider_ask` | `prompt`, and if wanted `model`, `system`, `max_tokens`. Returns JSON: `answer`, `model`, `enclave` (the state of the check), `provider`, `receipt` (its hash), and a `note` when the answer was cut off. `max_tokens` counts the model's hidden reasoning too: leave it out, or give 1000 or more. |
 | `R0ActionProvider_list_models` | The models r0 offers, with price in credits. Free. |
-| `R0ActionProvider_check_receipt` | Checks an earlier answer's receipt by its hash: signatures, conversation, and the record on Base (Base Sepolia for receipts anchored until 2026-12-21). Free. |
+| `R0ActionProvider_check_receipt` | `receipt`: the hash that `ask` returned. Checks that answer's receipt: signatures, conversation, and the record on Base (Base Sepolia for receipts anchored until 2026-12-21). Only answers this program got since it started (the last 100). Free. |
 
-Errors come back as `{ "error": ... }`, so the agent can read them.
+Errors come back as `{ "error": ... }`, so the agent can read them. Wrong arguments get one sentence that names the right
+ones, for example `Wrong arguments, nothing was done: receipt is missing (The receipt hash that ask returned); hash is not
+read here; the arguments are: receipt.`
 
 ## Paying
 
@@ -60,7 +66,7 @@ by hash. Receipts contain the conversation: keep them private.
   [@r0computer/ai-sdk](https://www.npmjs.com/package/@r0computer/ai-sdk).
 - AgentKit itself reports to Coinbase's analytics: that a wallet provider was started, and each call of its built-in
   actions, with the wallet address. The three actions here are built without that report.
-  In version 0.10.4 a report that Coinbase's server refuses ends the program; the example shows a small guard.
+  In version 0.10.4 a report that Coinbase's server refuses ends the program; the guard line under Use stops that.
 
 ## Example agent
 
